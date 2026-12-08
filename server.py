@@ -3,10 +3,12 @@ import base64
 import json
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import anthropic
 import uvicorn
+
+MODELLO = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+TIPI_IMMAGINE = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 
 app = FastAPI(title="Guida API")
 
@@ -17,7 +19,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/static", StaticFiles(directory="."), name="static")
 
 
 @app.get("/")
@@ -160,8 +161,12 @@ async def analyze(
     child_class: str = Form(...),
 ):
     image_bytes = await image.read()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Immagine vuota.")
+    if len(image_bytes) > 3_700_000:
+        raise HTTPException(status_code=413, detail="Foto troppo grande: riprova con una foto più leggera.")
     image_b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
-    media_type = image.content_type or "image/jpeg"
+    media_type = image.content_type if image.content_type in TIPI_IMMAGINE else "image/jpeg"
 
     user_message = (
     f"Il compito appartiene a uno studente seguito da un insegnante di sostegno. "
@@ -173,8 +178,8 @@ async def analyze(
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1000,
+            model=MODELLO,
+            max_tokens=3000,
             system=ANALYZE_SYSTEM_PROMPT,
             messages=[
                 {
@@ -197,9 +202,9 @@ async def analyze(
             ],
         )
     except anthropic.APIError as e:
-        raise HTTPException(status_code=502, detail=f"Errore Anthropic: {str(e)}")
+        raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Errore interno: {str(e)}")
+        raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
 
     raw = extract_text_from_response(response)
     raw = raw.replace("```json", "").replace("```", "").strip()
@@ -266,8 +271,8 @@ Domanda dell'insegnante:
 """
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=700,
+            model=MODELLO,
+            max_tokens=1500,
             system=CHAT_SYSTEM_PROMPT,
             messages=[
                 {
@@ -277,9 +282,9 @@ Domanda dell'insegnante:
             ],
         )
     except anthropic.APIError as e:
-        raise HTTPException(status_code=502, detail=f"Errore Anthropic: {str(e)}")
+        raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Errore interno: {str(e)}")
+        raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
 
     raw = extract_text_from_response(response)
     raw = raw.replace("```json", "").replace("```", "").strip()

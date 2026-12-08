@@ -84,8 +84,18 @@ main{width:100%;max-width:480px;padding:24px 20px;display:flex;flex-direction:co
 .errbox{background:var(--red-light);border:1.5px solid #fecaca;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:700;color:var(--red);display:none;line-height:1.6;}
 .reset-btn{background:#f1f5f9;color:var(--text);box-shadow:none;margin-top:4px;}
 .reset-btn:hover{background:#e2e8f0;transform:none;}
-  .disclaimer-small {
-  margin-top: 18px;
+.chat-section{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-top:16px;}
+.chat-section h3{font-size:16px;font-weight:800;margin-bottom:4px;}
+.chat-subtitle{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px;line-height:1.5;}
+.chat-messages{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:360px;overflow-y:auto;}
+.chat-bubble{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;font-weight:600;white-space:pre-wrap;}
+.chat-bubble.bot{background:var(--accent-light);color:var(--accent-dark);align-self:flex-start;}
+.chat-bubble.user{background:var(--bg);border:1px solid var(--border);align-self:flex-end;}
+.chat-input-row{display:flex;flex-direction:column;gap:10px;}
+.chat-input-row textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:14px;resize:vertical;}
+.chat-input-row textarea:focus{outline:none;border-color:var(--accent);}
+.disclaimer-small {
+  margin-top: 18px; max-width: 480px; padding: 0 20px;
   font-size: 13px;
   color: #6b7280;
   line-height: 1.5;
@@ -96,7 +106,7 @@ main{width:100%;max-width:480px;padding:24px 20px;display:flex;flex-direction:co
 
 <div class="topbar">
   <div class="logo">Guida 📚</div>
-  <div class="logo-sub">Assistente per i compiti</div>
+  <div class="logo-sub">Per insegnanti di sostegno</div>
 </div>
 <p class="disclaimer-small">
   Guida fornisce supporto alla preparazione didattica. Le indicazioni vanno adattate al PEI/PDP, al profilo funzionale e all’osservazione diretta dello studente.
@@ -104,7 +114,7 @@ main{width:100%;max-width:480px;padding:24px 20px;display:flex;flex-direction:co
 <main>
 
   <div class="card">
-    <div class="stitle">Chi fa i compiti?</div>
+    <div class="stitle">Studente</div>
     <div class="child-row">
       <div class="child-avatar">🧒</div>
       <div class="child-details">
@@ -194,6 +204,8 @@ main{width:100%;max-width:480px;padding:24px 20px;display:flex;flex-direction:co
 <script>
 let selectedClassFull = 'Terza elementare';
 let selectedFile = null;
+let lastAnalysis = null;
+function esc(t){return String(t ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const API_URL = '/analyze';
   const CHAT_URL = '/chat';
 const ICONS = {matematica:'🔢',italiano:'📝',storia:'📜',geografia:'🗺️',scienze:'🔬',lingue:'🌍',altro:'📚'};
@@ -227,6 +239,22 @@ function handleFile(e) {
   reader.readAsDataURL(file);
 }
 
+function ridimensiona(file, lato = 1600) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, lato / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? ok(b) : ko(new Error('conversione')), 'image/jpeg', 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => ko(new Error('immagine non leggibile'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
 function setStep(n) {
   ['ls1','ls2','ls3'].forEach((id,i) => {
     const el = document.getElementById(id);
@@ -241,28 +269,28 @@ function renderResult(data, name) {
   const cls = ['matematica','italiano','storia','geografia','scienze','lingue'].includes(topic) ? topic : 'altro';
 
   document.getElementById('badge-container').innerHTML =
-    `<span class="subject-badge sb-${cls}">${ICONS[cls]} ${data.subject || 'Argomento rilevato'}</span>`;
+    `<span class="subject-badge sb-${cls}">${ICONS[cls]} ${esc(data.subject || 'Argomento rilevato')}</span>`;
 
   document.getElementById('r-what').textContent = data.intro || '';
   document.getElementById('r-how-title').textContent = `Come preparare la spiegazione per ${name}`;
 
   const methodHtml = (data.method || []).map(item => `
     <li>
-      <strong>${item.step || ''}</strong><br>
-      <span><strong>Cosa fare:</strong> ${item.teacher_action || ''}</span><br>
-      <span><strong>Perché:</strong> ${item.why || ''}</span>
+      <strong>${esc(item.step || '')}</strong><br>
+      <span><strong>Cosa fare:</strong> ${esc(item.teacher_action || '')}</span><br>
+      <span><strong>Perché:</strong> ${esc(item.why || '')}</span>
     </li>
   `).join('');
 
   document.getElementById('r-how').innerHTML = methodHtml;
 
-  const supportsHtml = (data.supports || []).map(s => `<li>${s}</li>`).join('');
-  const watchHtml = (data.watch || []).map(w => `<li>${w}</li>`).join('');
-  const adaptHtml = (data.adaptations || []).map(a => `<li>${a}</li>`).join('');
-  const checkHtml = (data.check || []).map(c => `<li>${c}</li>`).join('');
+  const supportsHtml = (data.supports || []).map(s => `<li>${esc(s)}</li>`).join('');
+  const watchHtml = (data.watch || []).map(w => `<li>${esc(w)}</li>`).join('');
+  const adaptHtml = (data.adaptations || []).map(a => `<li>${esc(a)}</li>`).join('');
+  const checkHtml = (data.check || []).map(c => `<li>${esc(c)}</li>`).join('');
 
   document.getElementById('r-watch').innerHTML = `
-    <li><strong>Obiettivo:</strong> ${data.goal || ''}</li>
+    <li><strong>Obiettivo:</strong> ${esc(data.goal || '')}</li>
     ${supportsHtml}
     ${watchHtml}
     ${adaptHtml}
@@ -270,7 +298,7 @@ function renderResult(data, name) {
 
   document.getElementById('r-check').innerHTML = `
     <ul>${checkHtml}</ul>
-    <p style="margin-top:10px;"><strong>Nota finale:</strong> ${data.notes || ''}</p>
+    <p style="margin-top:10px;"><strong>Nota finale:</strong> ${esc(data.notes || '')}</p>
   `;
 
   const chatWrap = document.getElementById('chat-section');
@@ -278,23 +306,10 @@ function renderResult(data, name) {
 
   const chatMessages = document.getElementById('chat-messages');
   if (chatMessages) {
-    chatMessages.innerHTML = `
-      <div class="chat-bubble bot">
-        Se hai dubbi sul metodo, sui supporti o su come spiegare meglio il concetto, scrivimi qui.
-      </div>
-    `;
+    chatMessages.innerHTML = '<div class="chat-bubble bot">Se hai dubbi sul metodo, sui supporti o su come spiegare meglio il concetto, scrivimi qui.</div>';
   }
 }
 
-  const chatMessages = document.getElementById('chat-messages');
-  if (chatMessages) {
-    chatMessages.innerHTML = `
-      <div class="chat-bubble bot">
-        Se hai ancora dubbi, puoi scrivermi qui sotto. Ti aiuto a capire meglio come spiegarlo a ${name}.
-      </div>
-    `;
-  }
-}
 function resetApp() {
   selectedFile = null;
   document.getElementById('preview-img').style.display = 'none';
@@ -327,7 +342,11 @@ async function analyze() {
   const t2 = setTimeout(()=>setStep(3), 2800);
 
   const form = new FormData();
-  form.append('image', selectedFile);
+  try {
+    form.append('image', await ridimensiona(selectedFile), 'compito.jpg');
+  } catch (e) {
+    form.append('image', selectedFile);
+  }
   form.append('child_name', name);
   form.append('child_class', selectedClassFull);
 
@@ -363,7 +382,7 @@ async function analyze() {
 
   const name = document.getElementById('cname').textContent.trim();
 
-  chatMessages.innerHTML += `<div class="chat-bubble user">${message}</div>`;
+  chatMessages.innerHTML += `<div class="chat-bubble user">${esc(message)}</div>`;
   input.value = '';
   sendBtn.disabled = true;
   sendBtn.textContent = 'Invio...';
@@ -391,10 +410,10 @@ async function analyze() {
     }
 
     const data = await res.json();
-    chatMessages.innerHTML += `<div class="chat-bubble bot">${data.reply || 'Non sono riuscito a formulare una risposta utile.'}</div>`;
+    chatMessages.innerHTML += `<div class="chat-bubble bot">${esc(data.reply || 'Non sono riuscito a formulare una risposta utile.')}</div>`;
     chatMessages.scrollTop = chatMessages.scrollHeight;
   } catch (err) {
-    chatMessages.innerHTML += `<div class="chat-bubble bot">C’è stato un problema: ${err.message}</div>`;
+    chatMessages.innerHTML += `<div class="chat-bubble bot">C’è stato un problema: ${esc(err.message)}</div>`;
   } finally {
     sendBtn.disabled = false;
     sendBtn.textContent = '💬 Invia domanda';
