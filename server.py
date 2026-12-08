@@ -71,9 +71,7 @@ STILE:
 - Frasi abbastanza brevi.
 - Massima chiarezza operativa.
 
-Rispondi SOLO con JSON valido.
-
-Formato esatto:
+Compila la scheda chiamando lo strumento scheda_didattica. Ogni campo deve seguire questa guida:
 {
   "topic": "matematica|italiano|storia|geografia|scienze|lingue|altro",
   "subject": "Argomento specifico breve",
@@ -146,6 +144,42 @@ Rispondi SOLO con JSON valido:
   "reply": "Risposta chiara, pratica e accurata per l'insegnante di sostegno"
 }
 """
+LISTA = {"type": "array", "items": {"type": "string"}}
+SCHEDA_TOOL = {
+    "name": "scheda_didattica",
+    "description": "Restituisce la scheda didattica per l'insegnante di sostegno.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "topic": {"type": "string", "enum": ["matematica", "italiano", "storia", "geografia", "scienze", "lingue", "altro"]},
+            "subject": {"type": "string"},
+            "level": {"type": "string"},
+            "intro": {"type": "string"},
+            "goal": {"type": "string"},
+            "method": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "step": {"type": "string"},
+                        "teacher_action": {"type": "string"},
+                        "why": {"type": "string"},
+                    },
+                    "required": ["step", "teacher_action", "why"],
+                },
+            },
+            "supports": LISTA,
+            "watch": LISTA,
+            "adaptations": LISTA,
+            "check": LISTA,
+            "notes": {"type": "string"},
+        },
+        "required": ["topic", "subject", "level", "intro", "goal", "method",
+                     "supports", "watch", "adaptations", "check", "notes"],
+    },
+}
+
+
 def extract_text_from_response(response):
     parts = []
     for block in response.content:
@@ -179,8 +213,10 @@ async def analyze(
     try:
         response = client.messages.create(
             model=MODELLO,
-            max_tokens=3000,
+            max_tokens=8000,
             system=ANALYZE_SYSTEM_PROMPT,
+            tools=[SCHEDA_TOOL],
+            tool_choice={"type": "tool", "name": "scheda_didattica"},
             messages=[
                 {
                     "role": "user",
@@ -205,17 +241,27 @@ async def analyze(
         print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
         raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
+        print(f"Errore interno: {type(e).__name__}: {e}", flush=True)
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
 
-    raw = extract_text_from_response(response)
-    raw = raw.replace("```json", "").replace("```", "").strip()
+    print(f"Analisi: stop_reason={response.stop_reason} "
+          f"input_tokens={response.usage.input_tokens} output_tokens={response.usage.output_tokens}", flush=True)
 
-    try:
-        parsed = json.loads(raw)
-    except json.JSONDecodeError:
+    if response.stop_reason == "max_tokens":
         raise HTTPException(
-            status_code=422,
-            detail="Risposta non strutturata dal modello. Riprova con un'immagine più chiara."
+            status_code=502,
+            detail="La scheda era troppo lunga ed è stata interrotta. Riprova."
+        )
+
+    parsed = next(
+        (b.input for b in response.content if getattr(b, "type", "") == "tool_use"),
+        None,
+    )
+    if not isinstance(parsed, dict):
+        print(f"Risposta senza scheda: {extract_text_from_response(response)[:1000]}", flush=True)
+        raise HTTPException(
+            status_code=502,
+            detail="Il modello non ha restituito la scheda. Riprova."
         )
 
     return parsed
@@ -286,6 +332,7 @@ Domanda dell'insegnante:
         print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
         raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
+        print(f"Errore interno: {type(e).__name__}: {e}", flush=True)
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
 
     raw = extract_text_from_response(response)
