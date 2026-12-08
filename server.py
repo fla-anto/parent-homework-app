@@ -202,6 +202,7 @@ async def analyze(
             ],
         )
     except anthropic.APIError as e:
+        print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
         raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
@@ -282,6 +283,7 @@ Domanda dell'insegnante:
             ],
         )
     except anthropic.APIError as e:
+        print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
         raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
     except Exception as e:
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
