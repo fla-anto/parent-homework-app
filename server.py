@@ -63,56 +63,28 @@ PRINCIPI PEDAGOGICI DA SEGUIRE:
 - NON svolgere l'esercizio.
 - Aiuta l'insegnante a spiegare e mediare il contenuto.
 
-STILE:
-- Scrivi in italiano chiaro.
-- Tono professionale ma semplice.
-- Output più ricco del normale, ma ordinato e leggibile.
-- Niente tecnicismi inutili.
-- Frasi abbastanza brevi.
-- Massima chiarezza operativa.
+STILE: SCHEDA BREVE
+L'insegnante legge la scheda dal telefono, poco prima della lezione: deve leggerla in due minuti.
+- Italiano semplice, frasi brevi, nessuna ripetizione tra un campo e l'altro.
+- Solo l'essenziale: scegli le indicazioni più utili per QUESTO compito, non tutte quelle possibili.
+- Niente elenchi dentro i testi, niente premesse, niente ripetere la consegna del compito.
+- Rispetta i limiti di lunghezza di ogni campo: sono obbligatori. Tutta la scheda deve stare sotto le 300 parole.
 
-Compila la scheda chiamando lo strumento scheda_didattica. Ogni campo deve seguire questa guida:
-{
-  "topic": "matematica|italiano|storia|geografia|scienze|lingue|altro",
-  "subject": "Argomento specifico breve",
-  "level": "breve indicazione del livello/competenza coinvolta",
-  "intro": "Spiegazione introduttiva chiara dell'argomento in 3-5 frasi, pensata per l'insegnante",
-  "goal": "Che cosa dovrebbe riuscire a capire o fare lo studente al termine della spiegazione",
-  "method": [
-    {
-      "step": "Passaggio operativo 1",
-      "teacher_action": "Cosa deve fare o dire concretamente l'insegnante",
-      "why": "Perché questo passaggio è utile per studenti con difficoltà di apprendimento o bisogni educativi complessi"
-    },
-    {
-      "step": "Passaggio operativo 2",
-      "teacher_action": "Cosa deve fare o dire concretamente l'insegnante",
-      "why": "Perché questo metodo è utile"
-    },
-    {
-      "step": "Passaggio operativo 3",
-      "teacher_action": "Cosa deve fare o dire concretamente l'insegnante",
-      "why": "Perché questo metodo è utile"
-    }
-  ],
-  "supports": [
-    "Supporto visivo o materiale concreto utile",
-    "Altro supporto, adattamento o mediatore didattico consigliato"
-  ],
-  "watch": [
-    "Errore prevedibile o ostacolo cognitivo/comunicativo 1",
-    "Errore prevedibile o ostacolo cognitivo/comunicativo 2"
-  ],
-  "adaptations": [
-    "Adattamento possibile se lo studente ha bisogno di semplificazione",
-    "Adattamento possibile se serve maggiore concretezza o mediazione"
-  ],
-  "check": [
-    "Domanda di verifica semplice",
-    "Piccola prova pratica o richiesta di riformulazione"
-  ],
-  "notes": "Nota finale sintetica per l'insegnante: quando rallentare, quando ripetere, quando cambiare approccio"
-}
+Compila la scheda chiamando lo strumento scheda_didattica:
+- topic: la materia.
+- subject: l'argomento, massimo 6 parole (es. "Addizioni in colonna con il riporto").
+- level: la competenza in gioco, massimo 8 parole.
+- intro: IL PUNTO CHIAVE. Massimo 2 frasi, 40 parole: qual è il concetto da capire e dove si inciampa.
+- goal: una frase, massimo 20 parole, che inizia con "Alla fine sa".
+- method: ESATTAMENTE 3 passaggi, in ordine.
+  - step: titolo di massimo 5 parole.
+  - teacher_action: cosa fare, massimo 35 parole, concreto. Se utile, una frase da dire allo studente tra virgolette. Usa esempi diversi da quelli del compito.
+  - why: massimo 15 parole.
+- supports: da 1 a 3 materiali, massimo 8 parole ciascuno.
+- watch: da 1 a 3 errori più probabili, massimo 12 parole ciascuno.
+- adaptations: 1 o 2 adattamenti nella forma "Se ...: ...", massimo 15 parole ciascuno.
+- check: 1 o 2 domande o piccole prove, massimo 15 parole ciascuna.
+- notes: una sola frase, massimo 20 parole: quando rallentare o cambiare approccio.
 """
 CHAT_SYSTEM_PROMPT = """Sei Guida Sostegno, un assistente per insegnanti di sostegno italiani.
 
@@ -136,8 +108,8 @@ REGOLE:
 
 STILE:
 - Tono professionale ma semplice
-- Spiegazioni chiare, operative
-- Risposte più approfondite del chatbot standard, ma sempre leggibili
+- Risposte brevi e operative: massimo 80 parole, al massimo 3 punti
+- Vai dritto alla risposta, senza premesse e senza ripetere la domanda
 
 Rispondi SOLO con JSON valido:
 {
@@ -220,7 +192,7 @@ async def analyze(
     f"Nome studente: {child_name}. Classe: {child_class}. "
     "Analizza l'immagine del compito e restituisci indicazioni didattiche precise per aiutare l'insegnante di sostegno a preparare la spiegazione. "
     "L'obiettivo non è risolvere il compito, ma spiegare come mediare il concetto in modo accessibile, concreto e accurato. "
-    "Restituisci la scheda chiamando lo strumento scheda_didattica."
+    "Restituisci la scheda chiamando lo strumento scheda_didattica. Scheda breve: rispetta i limiti di lunghezza."
 )
     client = get_client()
 
@@ -281,6 +253,10 @@ async def analyze(
             detail="Il modello non ha restituito la scheda. Riprova."
         )
 
+    # limiti di sicurezza: la scheda resta corta anche se il modello esagera
+    for campo, massimo in (("method", 3), ("supports", 3), ("watch", 3), ("adaptations", 2), ("check", 2)):
+        if isinstance(parsed.get(campo), list):
+            parsed[campo] = parsed[campo][:massimo]
     return parsed
 
 

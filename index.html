@@ -254,7 +254,7 @@ footer p+p{margin-top:8px}
         <h2 id="s-argomento"></h2>
         <p class="livello" id="s-livello"></p>
       </div>
-      <div class="blocco"><h3>Di cosa si tratta</h3><p id="s-intro"></p></div>
+      <div class="blocco"><h3>Il punto chiave</h3><p id="s-intro"></p></div>
       <div class="blocco"><h3>Obiettivo</h3><p><span class="obiettivo" id="s-obiettivo"></span></p></div>
       <div class="blocco"><h3>Come spiegarlo, passo per passo</h3><ol class="passaggi" id="s-metodo"></ol></div>
       <div class="blocco" id="b-supporti"><h3>Materiali e supporti</h3><ul class="elenco" id="s-supporti"></ul></div>
@@ -424,7 +424,7 @@ function mostraScheda(d) {
 /* copia e stampa */
 function testoScheda() {
   const d = analisi; if (!d) return '';
-  const righe = [ $('s-per').textContent, d.subject || '', '', 'Di cosa si tratta', d.intro || '', '', 'Obiettivo', d.goal || '', '', 'Come spiegarlo' ];
+  const righe = [ $('s-per').textContent, d.subject || '', '', 'Il punto chiave', d.intro || '', '', 'Obiettivo', d.goal || '', '', 'Come spiegarlo' ];
   (d.method || []).forEach((m, i) => righe.push(`${i + 1}. ${m.step}`, `   ${m.teacher_action}`, `   Perché: ${m.why}`));
   const sez = [['Materiali e supporti', d.supports], ['Dove può bloccarsi', d.watch], ['Se serve semplificare', d.adaptations], ['Per verificare che abbia capito', d.check]];
   sez.forEach(([t, v]) => { if (v && v.length) righe.push('', t, ...v.map(x => `- ${x}`)); });
