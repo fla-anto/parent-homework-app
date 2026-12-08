@@ -3,243 +3,339 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guida</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Guida · prepara la spiegazione di un compito</title>
+<meta name="description" content="Guida aiuta gli insegnanti di sostegno a preparare la spiegazione di un compito: fotografi l'esercizio e ricevi una scheda con passaggi, supporti e verifiche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f7f9fc;--white:#ffffff;--border:#e4e9f0;
-  --text:#1a2033;--muted:#8492a6;
-  --accent:#4f7cff;--accent-light:#eef2ff;--accent-dark:#3a63e0;
-  --green:#22c55e;--green-light:#f0fdf4;
-  --orange:#f59e0b;--orange-light:#fffbeb;
-  --purple:#8b5cf6;--purple-light:#f5f3ff;
-  --red:#ef4444;--red-light:#fef2f2;
-  --r:14px;--shadow:0 2px 12px rgba(0,0,0,0.07);
+  --carta:#FBFCFA;      /* fondo */
+  --foglio:#FFFFFF;     /* superfici */
+  --lavagna:#1F3B36;    /* testo e azioni */
+  --lavagna-2:#2E554E;
+  --grafite:#56645F;    /* testo secondario */
+  --riga:#DCE3E0;       /* bordi */
+  --riga-2:#EEF2F0;
+  --matita:#F2C230;     /* evidenziatore, usato poco */
+  --matita-chiaro:#FCF3D2;
+  --errore:#A13A2B;
+  --errore-chiaro:#FBEDEA;
+  --r:10px;
 }
-body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding-bottom:48px;}
-.topbar{width:100%;background:var(--white);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
-.logo{font-size:22px;font-weight:800;color:var(--accent);}
-.logo-sub{font-size:13px;color:var(--muted);font-weight:600;}
-main{width:100%;max-width:480px;padding:24px 20px;display:flex;flex-direction:column;gap:16px;}
-.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);}
-.stitle{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;}
-.child-row{display:flex;align-items:center;gap:14px;}
-.child-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
-.child-details{flex:1;}
-.child-name{font-size:17px;font-weight:800;}
-.child-class{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px;}
-.edit-btn{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s;}
-.edit-btn:hover{background:var(--accent-light);}
-.class-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.cbtn{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;}
-.cbtn:hover{border-color:var(--accent);background:var(--accent-light);}
-.cbtn.active{background:var(--accent);border-color:var(--accent);}
-.cbtn .num{font-size:16px;font-weight:800;color:var(--muted);}
-.cbtn .lbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.3px;}
-.cbtn.active .num,.cbtn.active .lbl{color:white;}
-.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:32px 20px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:all .2s;background:var(--bg);}
-.upload-zone:hover{border-color:var(--accent);background:var(--accent-light);}
-.upload-zone.filled{border-style:solid;border-color:var(--accent);padding:0;background:var(--white);}
-.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.upload-emoji{font-size:36px;margin-bottom:10px;}
-.upload-title{font-size:16px;font-weight:800;margin-bottom:4px;}
-.upload-hint{font-size:13px;color:var(--muted);font-weight:600;}
-#preview-img{width:100%;border-radius:12px;display:none;max-height:260px;object-fit:contain;}
-.abtn{background:var(--accent);color:white;border:none;border-radius:var(--r);padding:18px;font-size:17px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;box-shadow:0 4px 14px rgba(79,124,255,0.35);}
-.abtn:hover{background:var(--accent-dark);transform:translateY(-1px);}
-.abtn:disabled{background:var(--border);color:var(--muted);box-shadow:none;transform:none;cursor:not-allowed;}
-.spin{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading-steps{display:none;flex-direction:column;gap:8px;}
-.lstep{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--white);border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:700;color:var(--muted);}
-.lstep.active{color:var(--accent);border-color:var(--accent);background:var(--accent-light);}
-.lstep.done{color:var(--green);border-color:var(--green);background:var(--green-light);}
-.result{display:none;animation:up .4s ease;}
-@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.subject-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:14px;}
-.sb-matematica{background:#dbeafe;color:#1d4ed8;}
-.sb-italiano{background:#dcfce7;color:#15803d;}
-.sb-storia,.sb-geografia{background:#fef9c3;color:#854d0e;}
-.sb-scienze{background:#d1fae5;color:#065f46;}
-.sb-lingue{background:#f3e8ff;color:#6b21a8;}
-.sb-altro{background:var(--bg);color:var(--muted);}
-.step{border-radius:12px;padding:16px;margin-bottom:10px;}
-.step:last-child{margin-bottom:0;}
-.step-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.step-icon{font-size:20px;}
-.step-title{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;}
-.step p{font-size:14px;line-height:1.75;font-weight:600;}
-.step ul{padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:8px;}
-.step li{font-size:14px;line-height:1.7;font-weight:600;padding-left:20px;position:relative;}
-.step li::before{content:"→";position:absolute;left:0;opacity:.6;}
-.step.what{background:var(--accent-light);}
-.step.what .step-title,.step.what p{color:var(--accent-dark);}
-.step.how{background:var(--green-light);}
-.step.how .step-title,.step.how li{color:#15803d;}
-.step.watch{background:var(--orange-light);}
-.step.watch .step-title,.step.watch li{color:#92400e;}
-.step.check{background:var(--purple-light);}
-.step.check .step-title,.step.check p{color:#5b21b6;}
-.errbox{background:var(--red-light);border:1.5px solid #fecaca;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:700;color:var(--red);display:none;line-height:1.6;}
-.reset-btn{background:#f1f5f9;color:var(--text);box-shadow:none;margin-top:4px;}
-.reset-btn:hover{background:#e2e8f0;transform:none;}
-.chat-section{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-top:16px;}
-.chat-section h3{font-size:16px;font-weight:800;margin-bottom:4px;}
-.chat-subtitle{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px;line-height:1.5;}
-.chat-messages{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:360px;overflow-y:auto;}
-.chat-bubble{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;font-weight:600;white-space:pre-wrap;}
-.chat-bubble.bot{background:var(--accent-light);color:var(--accent-dark);align-self:flex-start;}
-.chat-bubble.user{background:var(--bg);border:1px solid var(--border);align-self:flex-end;}
-.chat-input-row{display:flex;flex-direction:column;gap:10px;}
-.chat-input-row textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:14px;resize:vertical;}
-.chat-input-row textarea:focus{outline:none;border-color:var(--accent);}
-.disclaimer-small {
-  margin-top: 18px; max-width: 480px; padding: 0 20px;
-  font-size: 13px;
-  color: #6b7280;
-  line-height: 1.5;
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{font-family:'Atkinson Hyperlegible',system-ui,sans-serif;background:var(--carta);color:var(--lavagna);font-size:17px;line-height:1.55}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--matita);outline-offset:2px;border-radius:6px}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+
+/* intestazione */
+header{border-bottom:1px solid var(--riga);background:var(--foglio)}
+header .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:16px}
+.marchio{font-weight:700;font-size:22px;letter-spacing:-.01em}
+.marchio small{display:block;font-weight:400;font-size:14px;color:var(--grafite);letter-spacing:0}
+
+/* apertura */
+.apertura{padding:40px 0 8px}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.015em;max-width:18ch;text-wrap:balance}
+.apertura p{margin-top:14px;color:var(--grafite);max-width:52ch}
+.come{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;counter-reset:c}
+.come li{counter-increment:c;font-size:15px;line-height:1.4;color:var(--grafite)}
+.come li::before{content:counter(c);display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--lavagna);color:var(--lavagna);font-weight:700;font-size:14px;margin-bottom:8px}
+.come b{display:block;color:var(--lavagna)}
+
+/* modulo */
+.modulo{margin:32px 0 0;background:var(--foglio);border:1px solid var(--riga);border-radius:var(--r)}
+.passo{padding:22px 22px 24px;border-top:1px solid var(--riga-2)}
+.passo:first-child{border-top:0}
+.passo h2{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center}
+.passo h2 i{font-style:normal;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--lavagna);color:#fff;font-size:14px}
+.aiuto{display:block;font-size:14px;color:var(--grafite);margin-top:8px;line-height:1.45}
+.campo{margin-top:12px;width:100%;height:48px;border:1.5px solid var(--riga);border-radius:8px;padding:0 14px;background:var(--foglio);font-size:17px}
+.campo:focus{outline:none;border-color:var(--lavagna)}
+.gruppo{margin-top:14px}
+.gruppo p{font-size:14px;color:var(--grafite);margin-bottom:8px}
+.classi{display:flex;flex-wrap:wrap;gap:8px}
+.classe{min-width:52px;height:44px;padding:0 14px;border:1.5px solid var(--riga);border-radius:8px;background:var(--foglio);cursor:pointer;font-weight:700}
+.classe:hover{border-color:var(--lavagna-2)}
+.classe[aria-pressed="true"]{background:var(--lavagna);border-color:var(--lavagna);color:#fff}
+
+.foto{margin-top:14px;position:relative;border:1.5px dashed #B9C5C1;border-radius:var(--r);background:var(--carta);min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;transition:border-color .15s,background .15s}
+.foto:hover,.foto.sopra{border-color:var(--lavagna);background:#F3F7F5}
+.foto input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.foto strong{display:block;font-size:17px}
+.foto span{display:block;font-size:14px;color:var(--grafite);margin-top:4px}
+.foto.piena{padding:0;border-style:solid;border-color:var(--riga);background:#F1F4F2;min-height:0}
+.foto img{display:block;max-width:100%;max-height:320px;border-radius:calc(var(--r) - 1px)}
+.cambia{margin-top:10px;display:none;justify-content:space-between;align-items:center;font-size:14px;color:var(--grafite)}
+.cambia.vis{display:flex}
+.link{background:none;border:0;color:var(--lavagna);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+.consigli{margin-top:12px;font-size:14px;color:var(--grafite);padding-left:18px}
+.consigli li{margin-top:2px}
+
+.invio{padding:0 22px 22px}
+.btn{width:100%;height:54px;border:0;border-radius:var(--r);background:var(--lavagna);color:#fff;font-weight:700;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{background:var(--lavagna-2)}
+.btn:disabled{background:#C9D2CF;color:#fff;cursor:not-allowed}
+.btn.chiaro{background:var(--foglio);color:var(--lavagna);border:1.5px solid var(--riga);height:46px;font-size:16px}
+.btn.chiaro:hover{border-color:var(--lavagna)}
+.nota-invio{font-size:13px;color:var(--grafite);margin-top:10px;text-align:center}
+
+/* attesa */
+.attesa{display:none;margin-top:20px;padding:20px 22px;border:1px solid var(--riga);border-radius:var(--r);background:var(--foglio)}
+.attesa.vis{display:block}
+.attesa ol{list-style:none;display:grid;gap:10px}
+.attesa li{display:flex;gap:10px;align-items:center;color:#9AA6A2}
+.attesa li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;flex-shrink:0}
+.attesa li.ora{color:var(--lavagna);font-weight:700}
+.attesa li.ora::before{border-color:var(--lavagna);border-top-color:transparent;animation:gira .8s linear infinite}
+.attesa li.fatto{color:var(--lavagna-2)}
+.attesa li.fatto::before{background:var(--lavagna-2);border-color:var(--lavagna-2)}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.errore{display:none;margin-top:20px;padding:16px 18px;border-radius:var(--r);background:var(--errore-chiaro);color:var(--errore);border:1px solid #EBC7C0}
+.errore.vis{display:block}
+.errore b{display:block}
+
+/* scheda */
+.scheda{display:none;margin-top:36px}
+.scheda.vis{display:block}
+.foglio{background:var(--foglio);border:1px solid var(--riga);border-radius:var(--r);overflow:hidden}
+.testa{padding:24px 24px 20px;border-bottom:1px solid var(--riga)}
+.testa p{font-size:14px;color:var(--grafite)}
+.testa h2{font-size:26px;line-height:1.2;margin-top:4px;letter-spacing:-.01em;text-wrap:balance}
+.livello{margin-top:8px;font-size:15px;color:var(--grafite)}
+.blocco{padding:20px 24px;border-top:1px solid var(--riga-2)}
+.blocco:first-of-type{border-top:0}
+.blocco h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.blocco p,.blocco li{font-size:16px;line-height:1.6}
+.obiettivo{background:linear-gradient(transparent 58%,var(--matita-chiaro) 58%);padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.elenco{list-style:none;display:grid;gap:8px}
+.elenco li{padding-left:18px;position:relative}
+.elenco li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--lavagna-2)}
+.passaggi{list-style:none;display:grid;gap:16px;counter-reset:p}
+.passaggi li{counter-increment:p;display:grid;grid-template-columns:32px 1fr;gap:0 12px}
+.passaggi li::before{content:counter(p);grid-row:span 3;width:32px;height:32px;border-radius:50%;background:var(--lavagna);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.passaggi b{font-size:16px}
+.passaggi .fare{margin-top:2px}
+.passaggi .perche{margin-top:4px;font-size:15px;color:var(--grafite)}
+.chiusura{background:var(--matita-chiaro);border-top:0}
+.azioni{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+/* chat */
+.chat{margin-top:20px;background:var(--foglio);border:1px solid var(--riga);border-radius:var(--r);padding:22px}
+.chat h2{font-size:18px}
+.chat > p{font-size:14px;color:var(--grafite);margin-top:4px}
+.spunti{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.spunto{border:1.5px solid var(--riga);background:var(--carta);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.spunto:hover{border-color:var(--lavagna)}
+.messaggi{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.messaggi:empty{display:none}
+.msg{max-width:88%;padding:12px 14px;border-radius:12px;font-size:16px;line-height:1.55;white-space:pre-wrap}
+.msg.io{align-self:flex-end;background:var(--lavagna);color:#fff;border-bottom-right-radius:4px}
+.msg.guida{align-self:flex-start;background:var(--riga-2);border-bottom-left-radius:4px}
+.msg.attendi{color:var(--grafite);font-style:italic}
+.scrivi{margin-top:14px;display:flex;gap:10px;align-items:flex-end}
+.scrivi textarea{flex:1;min-height:48px;max-height:160px;border:1.5px solid var(--riga);border-radius:8px;padding:12px 14px;resize:vertical;font-size:16px}
+.scrivi textarea:focus{outline:none;border-color:var(--lavagna)}
+.scrivi .btn{width:auto;height:48px;padding:0 18px;font-size:16px}
+
+footer{margin:48px 0 40px;font-size:13px;color:var(--grafite);line-height:1.5}
+footer p+p{margin-top:8px}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  h1{font-size:28px}
+  .come{grid-template-columns:1fr;gap:10px}
+  .come li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+  .come li::before{margin:0}
+  .passo,.invio{padding-left:18px;padding-right:18px}
+  .testa,.blocco{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  header,.apertura,.modulo,.attesa,.errore,.chat,.azioni,footer{display:none!important}
+  body{background:#fff}
+  .scheda{margin:0}
+  .foglio{border:0}
 }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="logo">Guida 📚</div>
-  <div class="logo-sub">Per insegnanti di sostegno</div>
-</div>
-<p class="disclaimer-small">
-  Guida fornisce supporto alla preparazione didattica. Le indicazioni vanno adattate al PEI/PDP, al profilo funzionale e all’osservazione diretta dello studente.
-</p>
-<main>
+<header>
+  <div class="wrap">
+    <div class="marchio">Guida<small>per insegnanti di sostegno</small></div>
+  </div>
+</header>
 
-  <div class="card">
-    <div class="stitle">Studente</div>
-    <div class="child-row">
-      <div class="child-avatar">🧒</div>
-      <div class="child-details">
-        <div class="child-name" id="cname">Marco</div>
-        <div class="child-class" id="cclass-display">Terza elementare</div>
-      </div>
-      <button class="edit-btn" onclick="editName()">Modifica</button>
+<main class="wrap">
+  <section class="apertura">
+    <h1>Prepara la spiegazione di un compito in pochi minuti</h1>
+    <p>Fotografa l'esercizio che lo studente deve affrontare. Guida ti restituisce una scheda con i passaggi per spiegarlo, i materiali da usare, gli ostacoli da prevedere e le domande per verificare che abbia capito. Non risolve il compito: ti aiuta a mediarlo.</p>
+    <ol class="come">
+      <li><span><b>Indica lo studente</b>nome o iniziale e classe</span></li>
+      <li><span><b>Fotografa il compito</b>dal quaderno o dal libro</span></li>
+      <li><span><b>Leggi la scheda</b>e chiedi chiarimenti se serve</span></li>
+    </ol>
+  </section>
+
+  <form class="modulo" id="modulo" novalidate>
+    <div class="passo">
+      <h2><i>1</i>Studente</h2>
+      <label class="aiuto" for="nome">Come lo chiami nella scheda. Basta l'iniziale o un soprannome: il nome viene inviato all'AI insieme alla foto.</label>
+      <input class="campo" id="nome" type="text" autocomplete="off" maxlength="40" placeholder="Es. Marco, oppure M." value="">
     </div>
-  </div>
 
-  <div class="card">
-    <div class="stitle">Che classe frequenta?</div>
-    <div class="class-grid">
-      <button class="cbtn" onclick="pickClass(this,'Prima elementare')"><span class="num">1ª</span><span class="lbl">Elem</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Seconda elementare')"><span class="num">2ª</span><span class="lbl">Elem</span></button>
-      <button class="cbtn active" onclick="pickClass(this,'Terza elementare')"><span class="num">3ª</span><span class="lbl">Elem</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Quarta elementare')"><span class="num">4ª</span><span class="lbl">Elem</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Quinta elementare')"><span class="num">5ª</span><span class="lbl">Elem</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Prima media')"><span class="num">1ª</span><span class="lbl">Media</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Seconda media')"><span class="num">2ª</span><span class="lbl">Media</span></button>
-      <button class="cbtn" onclick="pickClass(this,'Terza media')"><span class="num">3ª</span><span class="lbl">Media</span></button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="stitle">Fotografa il compito</div>
-    <div class="upload-zone" id="upload-zone">
-      <input type="file" id="file-input" accept="image/*" onchange="handleFile(event)">
-      <div id="upload-placeholder">
-        <div class="upload-emoji">📷</div>
-        <div class="upload-title">Carica la foto del compito</div>
-        <div class="upload-hint">Tocca qui per scegliere l'immagine</div>
+    <div class="passo">
+      <h2><i>2</i>Classe</h2>
+      <div class="gruppo">
+        <p>Scuola primaria</p>
+        <div class="classi" role="group" aria-label="Scuola primaria">
+          <button type="button" class="classe" data-classe="Prima elementare" aria-pressed="false">1ª</button>
+          <button type="button" class="classe" data-classe="Seconda elementare" aria-pressed="false">2ª</button>
+          <button type="button" class="classe" data-classe="Terza elementare" aria-pressed="true">3ª</button>
+          <button type="button" class="classe" data-classe="Quarta elementare" aria-pressed="false">4ª</button>
+          <button type="button" class="classe" data-classe="Quinta elementare" aria-pressed="false">5ª</button>
+        </div>
       </div>
-      <img id="preview-img" alt="Anteprima compito">
-    </div>
-  </div>
-
-  <button class="abtn" id="abtn" onclick="analyze()" disabled>
-    <div class="spin" id="spin"></div>
-    <span id="btntxt">✨ Analizza il compito</span>
-  </button>
-
-  <div class="loading-steps" id="loading-steps">
-    <div class="lstep" id="ls1"><span>🔍</span> Leggo il compito...</div>
-    <div class="lstep" id="ls2"><span>🧠</span> Identifico l'argomento...</div>
-    <div class="lstep" id="ls3"><span>💡</span> Preparo i consigli per te...</div>
-  </div>
-
-  <div class="errbox" id="errbox"></div>
-
-  <div class="result" id="result">
-    <div class="card">
-      <div id="badge-container"></div>
-      <div class="step what">
-        <div class="step-header"><span class="step-icon">📖</span><span class="step-title">Di cosa si tratta</span></div>
-        <p id="r-what"></p>
-      </div>
-      <div class="step how">
-        <div class="step-header"><span class="step-icon">💬</span><span class="step-title" id="r-how-title">Come spiegarlo</span></div>
-        <ul id="r-how"></ul>
-      </div>
-      <div class="step watch">
-        <div class="step-header"><span class="step-icon">⚠️</span><span class="step-title">Errori comuni da evitare</span></div>
-        <ul id="r-watch"></ul>
-      </div>
-      <div class="step check">
-        <div class="step-header"><span class="step-icon">✅</span><span class="step-title">Verifica che abbia capito</span></div>
-        <p id="r-check"></p>
+      <div class="gruppo">
+        <p>Secondaria di primo grado</p>
+        <div class="classi" role="group" aria-label="Secondaria di primo grado">
+          <button type="button" class="classe" data-classe="Prima media" aria-pressed="false">1ª</button>
+          <button type="button" class="classe" data-classe="Seconda media" aria-pressed="false">2ª</button>
+          <button type="button" class="classe" data-classe="Terza media" aria-pressed="false">3ª</button>
+        </div>
       </div>
     </div>
-    <div id="chat-section" class="chat-section" style="display:none;">
-  <h3>Dubbi? Chiedi a Guida</h3>
-  <p class="chat-subtitle">Se qualcosa non ti è chiaro, scrivimi qui. Ti aiuto a spiegarlo meglio al tuo studente.</p>
 
-  <div id="chat-messages" class="chat-messages"></div>
+    <div class="passo">
+      <h2><i>3</i>Foto del compito</h2>
+      <div class="foto" id="foto">
+        <input type="file" id="file" accept="image/*" aria-label="Scegli o scatta la foto del compito">
+        <div id="foto-vuota">
+          <strong>Scatta o scegli una foto</strong>
+          <span>Dal telefono si apre la fotocamera. Dal computer puoi anche trascinare l'immagine qui.</span>
+        </div>
+        <img id="anteprima" alt="Anteprima del compito" hidden>
+      </div>
+      <div class="cambia" id="cambia">
+        <span id="nome-file"></span>
+        <button type="button" class="link" id="togli">Cambia foto</button>
+      </div>
+      <ul class="consigli">
+        <li>Inquadra solo la pagina, dritta e con buona luce.</li>
+        <li>Si deve leggere bene la consegna dell'esercizio.</li>
+      </ul>
+    </div>
 
-  <div class="chat-input-row">
-    <textarea id="chat-input" placeholder="Es: Non ho capito bene come spiegargli questo passaggio..." rows="3"></textarea>
-    <button class="abtn" onclick="sendChatMessage()" id="chat-send-btn">💬 Invia domanda</button>
+    <div class="invio">
+      <button type="submit" class="btn" id="analizza" disabled>Prepara la scheda</button>
+      <p class="nota-invio" id="nota-invio">Carica la foto per continuare.</p>
+    </div>
+  </form>
+
+  <div class="attesa" id="attesa" aria-live="polite">
+    <ol>
+      <li id="a1">Leggo il compito</li>
+      <li id="a2">Riconosco l'argomento e il livello</li>
+      <li id="a3">Preparo i passaggi per la spiegazione</li>
+    </ol>
   </div>
-</div>
-    <button class="abtn reset-btn" onclick="resetApp()">📷 Analizza un altro compito</button>
-  </div>
 
+  <div class="errore" id="errore" role="alert"></div>
+
+  <section class="scheda" id="scheda" aria-live="polite">
+    <article class="foglio" id="foglio">
+      <div class="testa">
+        <p id="s-per"></p>
+        <h2 id="s-argomento"></h2>
+        <p class="livello" id="s-livello"></p>
+      </div>
+      <div class="blocco"><h3>Di cosa si tratta</h3><p id="s-intro"></p></div>
+      <div class="blocco"><h3>Obiettivo</h3><p><span class="obiettivo" id="s-obiettivo"></span></p></div>
+      <div class="blocco"><h3>Come spiegarlo, passo per passo</h3><ol class="passaggi" id="s-metodo"></ol></div>
+      <div class="blocco" id="b-supporti"><h3>Materiali e supporti</h3><ul class="elenco" id="s-supporti"></ul></div>
+      <div class="blocco" id="b-ostacoli"><h3>Dove può bloccarsi</h3><ul class="elenco" id="s-ostacoli"></ul></div>
+      <div class="blocco" id="b-adatta"><h3>Se serve semplificare</h3><ul class="elenco" id="s-adatta"></ul></div>
+      <div class="blocco" id="b-verifica"><h3>Per verificare che abbia capito</h3><ul class="elenco" id="s-verifica"></ul></div>
+      <div class="blocco chiusura" id="b-note"><h3>Da tenere a mente</h3><p id="s-note"></p></div>
+    </article>
+    <div class="azioni">
+      <button type="button" class="btn chiaro" id="copia">Copia la scheda</button>
+      <button type="button" class="btn chiaro" id="stampa">Stampa o salva PDF</button>
+    </div>
+
+    <div class="chat">
+      <h2>Chiedi un chiarimento</h2>
+      <p>Guida conosce già la scheda: puoi chiedere un esempio diverso, un passaggio più semplice o come adattarla allo studente.</p>
+      <div class="spunti" id="spunti">
+        <button type="button" class="spunto">Come lo rendo più concreto?</button>
+        <button type="button" class="spunto">E se non riesce a leggere la consegna?</button>
+        <button type="button" class="spunto">Dammi un esempio da fare insieme</button>
+      </div>
+      <div class="messaggi" id="messaggi" aria-live="polite"></div>
+      <div class="scrivi">
+        <textarea id="domanda" rows="1" placeholder="Scrivi la tua domanda"></textarea>
+        <button type="button" class="btn" id="invia">Invia</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn chiaro" id="nuovo" style="margin-top:20px">Prepara un altro compito</button>
+  </section>
+
+  <footer>
+    <p>Guida è un supporto alla preparazione didattica. Le indicazioni vanno adattate al PEI o al PDP, al profilo funzionale e all'osservazione diretta dello studente.</p>
+    <p>La foto viene inviata all'AI solo per l'analisi e Guida non la conserva.</p>
+  </footer>
 </main>
 
 <script>
-let selectedClassFull = 'Terza elementare';
-let selectedFile = null;
-let lastAnalysis = null;
-function esc(t){return String(t ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const API_URL = '/analyze';
-  const CHAT_URL = '/chat';
-const ICONS = {matematica:'🔢',italiano:'📝',storia:'📜',geografia:'🗺️',scienze:'🔬',lingue:'🌍',altro:'📚'};
+const CHAT_URL = '/chat';
+const $ = id => document.getElementById(id);
 
-function pickClass(btn, full) {
-  document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  selectedClassFull = full;
-  document.getElementById('cclass-display').textContent = full;
-}
+let classe = 'Terza elementare';
+let file = null;
+let analisi = null;
+let inAttesa = false;
 
-function editName() {
-  const n = prompt('Nome dello studente:', document.getElementById('cname').textContent);
-  if (n && n.trim()) document.getElementById('cname').textContent = n.trim();
-}
-function handleFile(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  selectedFile = file;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = document.getElementById('preview-img');
-    img.src = ev.target.result;
-    img.style.display = 'block';
-    document.getElementById('upload-placeholder').style.display = 'none';
-    document.getElementById('upload-zone').classList.add('filled');
-    document.getElementById('abtn').disabled = false;
-    document.getElementById('result').style.display = 'none';
-    document.getElementById('errbox').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
+function esc(t){return String(t ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nome(){ return $('nome').value.trim() || 'lo studente'; }
 
-function ridimensiona(file, lato = 1600) {
+/* classe */
+document.querySelectorAll('.classe').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.classe').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  classe = b.dataset.classe;
+}));
+
+/* foto */
+function scegli(f) {
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { mostraErrore('Il file non è un\'immagine', 'Scegli una foto in formato JPG o PNG.'); return; }
+  file = f;
+  const img = $('anteprima');
+  img.src = URL.createObjectURL(f);
+  img.hidden = false;
+  $('foto-vuota').hidden = true;
+  $('foto').classList.add('piena');
+  $('cambia').classList.add('vis');
+  $('nome-file').textContent = f.name || 'Foto pronta';
+  $('analizza').disabled = false;
+  $('nota-invio').textContent = 'Ci vogliono circa 15–30 secondi.';
+  nascondiErrore();
+}
+$('file').addEventListener('change', e => scegli(e.target.files[0]));
+$('togli').addEventListener('click', () => $('file').click());
+const zona = $('foto');
+['dragenter','dragover'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.add('sopra'); }));
+['dragleave','drop'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.remove('sopra'); }));
+zona.addEventListener('drop', e => scegli(e.dataTransfer.files[0]));
+
+function ridimensiona(f, lato = 1600) {
   return new Promise((ok, ko) => {
     const img = new Image();
     img.onload = () => {
@@ -248,177 +344,162 @@ function ridimensiona(file, lato = 1600) {
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       c.toBlob(b => b ? ok(b) : ko(new Error('conversione')), 'image/jpeg', 0.85);
-      URL.revokeObjectURL(img.src);
     };
     img.onerror = () => ko(new Error('immagine non leggibile'));
-    img.src = URL.createObjectURL(file);
+    img.src = URL.createObjectURL(f);
   });
 }
 
-function setStep(n) {
-  ['ls1','ls2','ls3'].forEach((id,i) => {
-    const el = document.getElementById(id);
-    el.className = 'lstep' + (i < n-1 ? ' done' : i === n-1 ? ' active' : '');
-  });
+/* stati */
+function passo(n) {
+  ['a1','a2','a3'].forEach((id, i) => { $(id).className = i < n - 1 ? 'fatto' : i === n - 1 ? 'ora' : ''; });
 }
-
-function renderResult(data, name) {
-  lastAnalysis = data;
-
-  const topic = (data.topic || 'altro').toLowerCase();
-  const cls = ['matematica','italiano','storia','geografia','scienze','lingue'].includes(topic) ? topic : 'altro';
-
-  document.getElementById('badge-container').innerHTML =
-    `<span class="subject-badge sb-${cls}">${ICONS[cls]} ${esc(data.subject || 'Argomento rilevato')}</span>`;
-
-  document.getElementById('r-what').textContent = data.intro || '';
-  document.getElementById('r-how-title').textContent = `Come preparare la spiegazione per ${name}`;
-
-  const methodHtml = (data.method || []).map(item => `
-    <li>
-      <strong>${esc(item.step || '')}</strong><br>
-      <span><strong>Cosa fare:</strong> ${esc(item.teacher_action || '')}</span><br>
-      <span><strong>Perché:</strong> ${esc(item.why || '')}</span>
-    </li>
-  `).join('');
-
-  document.getElementById('r-how').innerHTML = methodHtml;
-
-  const supportsHtml = (data.supports || []).map(s => `<li>${esc(s)}</li>`).join('');
-  const watchHtml = (data.watch || []).map(w => `<li>${esc(w)}</li>`).join('');
-  const adaptHtml = (data.adaptations || []).map(a => `<li>${esc(a)}</li>`).join('');
-  const checkHtml = (data.check || []).map(c => `<li>${esc(c)}</li>`).join('');
-
-  document.getElementById('r-watch').innerHTML = `
-    <li><strong>Obiettivo:</strong> ${esc(data.goal || '')}</li>
-    ${supportsHtml}
-    ${watchHtml}
-    ${adaptHtml}
-  `;
-
-  document.getElementById('r-check').innerHTML = `
-    <ul>${checkHtml}</ul>
-    <p style="margin-top:10px;"><strong>Nota finale:</strong> ${esc(data.notes || '')}</p>
-  `;
-
-  const chatWrap = document.getElementById('chat-section');
-  if (chatWrap) chatWrap.style.display = 'block';
-
-  const chatMessages = document.getElementById('chat-messages');
-  if (chatMessages) {
-    chatMessages.innerHTML = '<div class="chat-bubble bot">Se hai dubbi sul metodo, sui supporti o su come spiegare meglio il concetto, scrivimi qui.</div>';
-  }
+function mostraErrore(titolo, testo) {
+  $('errore').innerHTML = `<b>${esc(titolo)}</b>${esc(testo)}`;
+  $('errore').classList.add('vis');
 }
+function nascondiErrore() { $('errore').classList.remove('vis'); }
 
-function resetApp() {
-  selectedFile = null;
-  document.getElementById('preview-img').style.display = 'none';
-  document.getElementById('upload-placeholder').style.display = 'block';
-  document.getElementById('upload-zone').classList.remove('filled');
-  document.getElementById('file-input').value = '';
-  document.getElementById('abtn').disabled = true;
-  document.getElementById('result').style.display = 'none';
-  document.getElementById('errbox').style.display = 'none';
-  document.getElementById('loading-steps').style.display = 'none';
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-async function analyze() {
-  if (!selectedFile) return;
-  const name = document.getElementById('cname').textContent.trim();
-  const btn = document.getElementById('abtn');
-  const spin = document.getElementById('spin');
-  const btntxt = document.getElementById('btntxt');
-  const errbox = document.getElementById('errbox');
-  const result = document.getElementById('result');
-  const ls = document.getElementById('loading-steps');
-
-  btn.disabled = true; spin.style.display = 'block';
-  btntxt.textContent = 'Analisi in corso...';
-  errbox.style.display = 'none'; result.style.display = 'none';
-  ls.style.display = 'flex'; setStep(1);
-
-  const t1 = setTimeout(()=>setStep(2), 1200);
-  const t2 = setTimeout(()=>setStep(3), 2800);
+/* analisi */
+$('modulo').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!file || inAttesa) return;
+  inAttesa = true;
+  const btn = $('analizza');
+  btn.disabled = true; btn.textContent = 'Sto preparando la scheda…';
+  nascondiErrore();
+  $('scheda').classList.remove('vis');
+  $('attesa').classList.add('vis'); passo(1);
+  const t1 = setTimeout(() => passo(2), 2500), t2 = setTimeout(() => passo(3), 7000);
 
   const form = new FormData();
-  try {
-    form.append('image', await ridimensiona(selectedFile), 'compito.jpg');
-  } catch (e) {
-    form.append('image', selectedFile);
-  }
-  form.append('child_name', name);
-  form.append('child_class', selectedClassFull);
+  try { form.append('image', await ridimensiona(file), 'compito.jpg'); }
+  catch { form.append('image', file); }
+  form.append('child_name', nome());
+  form.append('child_class', classe);
 
   try {
-    const res = await fetch(API_URL, {method:'POST', body:form});
-    clearTimeout(t1); clearTimeout(t2);
-    if (!res.ok) {
-      const e = await res.json().catch(()=>({}));
-      throw new Error(e.detail || `Errore server ${res.status}`);
-    }
-    const data = await res.json();
-    ls.style.display = 'none';
-    renderResult(data, name);
-    result.style.display = 'block';
-    setTimeout(()=>result.scrollIntoView({behavior:'smooth',block:'start'}), 100);
-  } catch(err) {
-    clearTimeout(t1); clearTimeout(t2);
-    ls.style.display = 'none';
-    errbox.textContent = `Errore: ${err.message}`;
-    errbox.style.display = 'block';
+    const res = await fetch(API_URL, { method: 'POST', body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `Errore del server (${res.status}).`);
+    mostraScheda(data);
+  } catch (err) {
+    mostraErrore('La scheda non è stata preparata', ' ' + (err.message === 'Failed to fetch' ? 'Controlla la connessione e riprova.' : err.message));
   } finally {
-    btn.disabled = false; spin.style.display = 'none';
-    btntxt.textContent = '✨ Analizza il compito';
+    clearTimeout(t1); clearTimeout(t2);
+    $('attesa').classList.remove('vis');
+    btn.disabled = false; btn.textContent = 'Prepara la scheda';
+    inAttesa = false;
   }
+});
+
+function elenco(id, voci) {
+  const v = (voci || []).filter(Boolean);
+  $(id).innerHTML = v.map(x => `<li>${esc(x)}</li>`).join('');
+  $(id).closest('.blocco').hidden = v.length === 0;
 }
-  async function sendChatMessage() {
-  const input = document.getElementById('chat-input');
-  const chatMessages = document.getElementById('chat-messages');
-  const sendBtn = document.getElementById('chat-send-btn');
 
-  const message = input.value.trim();
-  if (!message || !lastAnalysis) return;
+function mostraScheda(d) {
+  analisi = d;
+  $('s-per').textContent = `Scheda per ${nome()}, ${classe.toLowerCase()}`;
+  $('s-argomento').textContent = d.subject || 'Argomento del compito';
+  $('s-livello').textContent = d.level || '';
+  $('s-livello').hidden = !d.level;
+  $('s-intro').textContent = d.intro || '';
+  $('s-obiettivo').textContent = d.goal || '';
+  $('s-metodo').innerHTML = (d.method || []).map(m => `
+    <li><b>${esc(m.step)}</b><span class="fare">${esc(m.teacher_action)}</span><span class="perche">Perché: ${esc(m.why)}</span></li>`).join('');
+  elenco('s-supporti', d.supports);
+  elenco('s-ostacoli', d.watch);
+  elenco('s-adatta', d.adaptations);
+  elenco('s-verifica', d.check);
+  $('s-note').textContent = d.notes || '';
+  $('b-note').hidden = !d.notes;
+  $('messaggi').innerHTML = '';
+  $('spunti').hidden = false;
+  $('scheda').classList.add('vis');
+  setTimeout(() => $('scheda').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
 
-  const name = document.getElementById('cname').textContent.trim();
+/* copia e stampa */
+function testoScheda() {
+  const d = analisi; if (!d) return '';
+  const righe = [ $('s-per').textContent, d.subject || '', '', 'Di cosa si tratta', d.intro || '', '', 'Obiettivo', d.goal || '', '', 'Come spiegarlo' ];
+  (d.method || []).forEach((m, i) => righe.push(`${i + 1}. ${m.step}`, `   ${m.teacher_action}`, `   Perché: ${m.why}`));
+  const sez = [['Materiali e supporti', d.supports], ['Dove può bloccarsi', d.watch], ['Se serve semplificare', d.adaptations], ['Per verificare che abbia capito', d.check]];
+  sez.forEach(([t, v]) => { if (v && v.length) righe.push('', t, ...v.map(x => `- ${x}`)); });
+  if (d.notes) righe.push('', 'Da tenere a mente', d.notes);
+  return righe.join('\n');
+}
+$('copia').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(testoScheda()); $('copia').textContent = 'Scheda copiata'; }
+  catch { $('copia').textContent = 'Copia non riuscita'; }
+  setTimeout(() => $('copia').textContent = 'Copia la scheda', 2000);
+});
+$('stampa').addEventListener('click', () => window.print());
 
-  chatMessages.innerHTML += `<div class="chat-bubble user">${esc(message)}</div>`;
-  input.value = '';
-  sendBtn.disabled = true;
-  sendBtn.textContent = 'Invio...';
-
+/* chat */
+function aggiungi(testo, chi) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + chi;
+  el.textContent = testo;
+  $('messaggi').appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  return el;
+}
+async function chiedi(testo) {
+  testo = (testo || '').trim();
+  if (!testo || !analisi || $('invia').disabled) return;
+  $('spunti').hidden = true;
+  aggiungi(testo, 'io');
+  $('domanda').value = '';
+  $('invia').disabled = true;
+  const attesa = aggiungi('Sto scrivendo…', 'guida attendi');
+  const d = analisi;
   const form = new FormData();
-  form.append('parent_message', message);
-  form.append('child_name', name);
-  form.append('child_class', selectedClassFull);
-  form.append('subject', lastAnalysis.subject || '');
-  form.append('intro', lastAnalysis.intro || '');
-  form.append('goal', lastAnalysis.goal || '');
-  form.append('method', JSON.stringify(lastAnalysis.method || []));
-  form.append('supports', JSON.stringify(lastAnalysis.supports || []));
-  form.append('watch', JSON.stringify(lastAnalysis.watch || []));
-  form.append('adaptations', JSON.stringify(lastAnalysis.adaptations || []));
-  form.append('check', JSON.stringify(lastAnalysis.check || []));
-  form.append('notes', lastAnalysis.notes || '');
-
+  form.append('parent_message', testo);
+  form.append('child_name', nome());
+  form.append('child_class', classe);
+  form.append('subject', d.subject || '');
+  form.append('intro', d.intro || '');
+  form.append('goal', d.goal || '');
+  form.append('method', JSON.stringify(d.method || []));
+  form.append('supports', JSON.stringify(d.supports || []));
+  form.append('watch', JSON.stringify(d.watch || []));
+  form.append('adaptations', JSON.stringify(d.adaptations || []));
+  form.append('check', JSON.stringify(d.check || []));
+  form.append('notes', d.notes || '');
   try {
     const res = await fetch(CHAT_URL, { method: 'POST', body: form });
-
-    if (!res.ok) {
-      const e = await res.json().catch(() => ({}));
-      throw new Error(e.detail || `Errore server ${res.status}`);
-    }
-
-    const data = await res.json();
-    chatMessages.innerHTML += `<div class="chat-bubble bot">${esc(data.reply || 'Non sono riuscito a formulare una risposta utile.')}</div>`;
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || `Errore del server (${res.status}).`);
+    attesa.className = 'msg guida';
+    attesa.textContent = data.reply || 'Non ho una risposta utile: prova a riformulare la domanda.';
   } catch (err) {
-    chatMessages.innerHTML += `<div class="chat-bubble bot">C’è stato un problema: ${esc(err.message)}</div>`;
+    attesa.className = 'msg guida';
+    attesa.textContent = 'Risposta non arrivata. ' + (err.message === 'Failed to fetch' ? 'Controlla la connessione e riprova.' : err.message);
   } finally {
-    sendBtn.disabled = false;
-    sendBtn.textContent = '💬 Invia domanda';
+    $('invia').disabled = false;
   }
 }
+$('invia').addEventListener('click', () => chiedi($('domanda').value));
+$('domanda').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chiedi($('domanda').value); } });
+document.querySelectorAll('.spunto').forEach(b => b.addEventListener('click', () => chiedi(b.textContent)));
+
+/* nuovo compito */
+$('nuovo').addEventListener('click', () => {
+  file = null; analisi = null;
+  $('file').value = '';
+  $('anteprima').hidden = true; $('anteprima').removeAttribute('src');
+  $('foto-vuota').hidden = false;
+  $('foto').classList.remove('piena');
+  $('cambia').classList.remove('vis');
+  $('analizza').disabled = true;
+  $('nota-invio').textContent = 'Carica la foto per continuare.';
+  $('scheda').classList.remove('vis');
+  nascondiErrore();
+  $('modulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 </script>
 </body>
 </html>
