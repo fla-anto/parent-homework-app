@@ -148,6 +148,7 @@ LISTA = {"type": "array", "items": {"type": "string"}}
 SCHEDA_TOOL = {
     "name": "scheda_didattica",
     "description": "Restituisce la scheda didattica per l'insegnante di sostegno.",
+    "strict": True,
     "input_schema": {
         "type": "object",
         "properties": {
@@ -166,6 +167,7 @@ SCHEDA_TOOL = {
                         "why": {"type": "string"},
                     },
                     "required": ["step", "teacher_action", "why"],
+                    "additionalProperties": False,
                 },
             },
             "supports": LISTA,
@@ -176,8 +178,19 @@ SCHEDA_TOOL = {
         },
         "required": ["topic", "subject", "level", "intro", "goal", "method",
                      "supports", "watch", "adaptations", "check", "notes"],
+        "additionalProperties": False,
     },
 }
+
+
+def json_da_testo(testo):
+    inizio, fine = testo.find("{"), testo.rfind("}")
+    if inizio == -1 or fine <= inizio:
+        return None
+    try:
+        return json.loads(testo[inizio:fine + 1], strict=False)
+    except json.JSONDecodeError:
+        return None
 
 
 def extract_text_from_response(response):
@@ -206,7 +219,8 @@ async def analyze(
     f"Il compito appartiene a uno studente seguito da un insegnante di sostegno. "
     f"Nome studente: {child_name}. Classe: {child_class}. "
     "Analizza l'immagine del compito e restituisci indicazioni didattiche precise per aiutare l'insegnante di sostegno a preparare la spiegazione. "
-    "L'obiettivo non è risolvere il compito, ma spiegare come mediare il concetto in modo accessibile, concreto e accurato."
+    "L'obiettivo non è risolvere il compito, ma spiegare come mediare il concetto in modo accessibile, concreto e accurato. "
+    "Restituisci la scheda chiamando lo strumento scheda_didattica."
 )
     client = get_client()
 
@@ -216,7 +230,7 @@ async def analyze(
             max_tokens=8000,
             system=ANALYZE_SYSTEM_PROMPT,
             tools=[SCHEDA_TOOL],
-            tool_choice={"type": "tool", "name": "scheda_didattica"},
+            tool_choice={"type": "auto"},
             messages=[
                 {
                     "role": "user",
@@ -239,7 +253,8 @@ async def analyze(
         )
     except anthropic.APIError as e:
         print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
-        raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
+        codice = getattr(e, "status_code", None) or type(e).__name__
+        raise HTTPException(status_code=502, detail=f"Il servizio di analisi non risponde (errore {codice}). Riprova tra poco.")
     except Exception as e:
         print(f"Errore interno: {type(e).__name__}: {e}", flush=True)
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
@@ -257,6 +272,8 @@ async def analyze(
         (b.input for b in response.content if getattr(b, "type", "") == "tool_use"),
         None,
     )
+    if parsed is None:
+        parsed = json_da_testo(extract_text_from_response(response))
     if not isinstance(parsed, dict):
         print(f"Risposta senza scheda: {extract_text_from_response(response)[:1000]}", flush=True)
         raise HTTPException(
@@ -330,7 +347,8 @@ Domanda dell'insegnante:
         )
     except anthropic.APIError as e:
         print(f"Errore Anthropic: {type(e).__name__} {getattr(e, 'status_code', '')} {getattr(e, 'message', '')}", flush=True)
-        raise HTTPException(status_code=502, detail="Il servizio di analisi non risponde. Riprova tra poco.")
+        codice = getattr(e, "status_code", None) or type(e).__name__
+        raise HTTPException(status_code=502, detail=f"Il servizio di analisi non risponde (errore {codice}). Riprova tra poco.")
     except Exception as e:
         print(f"Errore interno: {type(e).__name__}: {e}", flush=True)
         raise HTTPException(status_code=500, detail="Errore interno. Riprova tra poco.")
